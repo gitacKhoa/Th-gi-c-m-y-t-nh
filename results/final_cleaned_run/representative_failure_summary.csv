@@ -1,0 +1,3 @@
+﻿"error_type","representative_count","example_images"
+"ProductNotFoundError","6","test_0001.png; test_0009.png; test_0014.png; test_0017.png; test_0024.png; test_0048.png"
+"UnreliableMappingError","3","test_0023.png; train_0023.png; train_0050.png"

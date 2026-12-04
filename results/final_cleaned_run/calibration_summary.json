@@ -1,0 +1,17 @@
+{
+  "calibration_path": "C:\\Users\\khoa\\Desktop\\hocthuat\\KI 1 NAM 4\\THI GIAC MAY TINH\\ProjectFull\\calibration_json\\visiongauge_calibration.json",
+  "calibration_id": "d383a1564d7c3e19c7f79cd33cdb9c23973e269db4e7fc6ad20ae52696ccc795",
+  "board": {
+    "columns": 9,
+    "rows": 6,
+    "square_size_mm": 19.2
+  },
+  "image_size_px": [
+    1920,
+    1080
+  ],
+  "rms_px": 0.3288260580915587,
+  "max_per_view_rmse_px": 0.6566692533198114,
+  "calibration_views": 23,
+  "measurement_images": 66
+}

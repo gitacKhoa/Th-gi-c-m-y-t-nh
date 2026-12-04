@@ -1,0 +1,67 @@
+{
+  "created_at_utc": "2026-12-03T11:34:22.324170+00:00",
+  "visiongauge_version": "0.7.0",
+  "python_version": "3.11.9",
+  "opencv_version": "4.14.0",
+  "numpy_version": "2.4.6",
+  "pandas_version": "2.3.3",
+  "images_dir": "C:\\Users\\khoa\\Desktop\\hocthuat\\KI 1 NAM 4\\THI GIAC MAY TINH\\ProjectFull\\datasets\\images",
+  "manifest_path": "C:\\Users\\khoa\\Desktop\\hocthuat\\KI 1 NAM 4\\THI GIAC MAY TINH\\ProjectFull\\datasets\\measurements.csv",
+  "manifest_sha256": "096676d38d881b2694c6b104d5d5846fbf4ada3d3e0962ddaa10a78bfe7e03f6",
+  "board": {
+    "columns": 9,
+    "rows": 6,
+    "square_size_mm": 19.2
+  },
+  "calibration_id": "d383a1564d7c3e19c7f79cd33cdb9c23973e269db4e7fc6ad20ae52696ccc795",
+  "image_geometry": "calibrated",
+  "segmentation_order": [
+    "threshold",
+    "canny fallback only after threshold failure"
+  ],
+  "contour_options": {
+    "threshold": {
+      "method": "threshold",
+      "blur_kernel": 5,
+      "min_area_px": 250.0,
+      "min_short_side_px": 10.0,
+      "border_margin_px": 2,
+      "board_margin_squares": 0.25,
+      "canny_low": 50.0,
+      "canny_high": 150.0
+    },
+    "canny": {
+      "method": "canny",
+      "blur_kernel": 5,
+      "min_area_px": 250.0,
+      "min_short_side_px": 10.0,
+      "border_margin_px": 2,
+      "board_margin_squares": 0.25,
+      "canny_low": 50.0,
+      "canny_high": 150.0
+    }
+  },
+  "mapping_options": {
+    "min_corner_spacing_px": 8.0,
+    "max_rmse_px": 0.6,
+    "max_error_px": 1.5,
+    "max_cell_aspect": 5.0,
+    "max_extrapolation_squares": 30.0
+  },
+  "aggregation": "One successful image is one sample; failures excluded from error metrics but counted.",
+  "summary": {
+    "total_images": 66,
+    "measurable": 66,
+    "unmeasurable": 0,
+    "threshold_success": 65,
+    "canny_fallback_success": 1,
+    "fallback_attempts": 1,
+    "methods": {
+      "threshold": 65,
+      "canny": 1
+    },
+    "errors": {},
+    "heldout_representative_failures": 9,
+    "archived_nonrepresentative_failures": 60
+  }
+}

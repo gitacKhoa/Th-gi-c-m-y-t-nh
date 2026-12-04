@@ -17,7 +17,7 @@ class MappingOptions:
     max_rmse_px: float = 0.6
     max_error_px: float = 1.5
     max_cell_aspect: float = 5.0
-    max_extrapolation_squares: float = 10.0
+    max_extrapolation_squares: float = 30.0
 
     def __post_init__(self) -> None:
         for name, value in vars(self).items():

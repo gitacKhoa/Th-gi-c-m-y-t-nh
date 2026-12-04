@@ -1,0 +1,15 @@
+{
+  "total_images": 66,
+  "measurable": 66,
+  "unmeasurable": 0,
+  "threshold_success": 65,
+  "canny_fallback_success": 1,
+  "fallback_attempts": 1,
+  "methods": {
+    "threshold": 65,
+    "canny": 1
+  },
+  "errors": {},
+  "heldout_representative_failures": 9,
+  "archived_nonrepresentative_failures": 60
+}
