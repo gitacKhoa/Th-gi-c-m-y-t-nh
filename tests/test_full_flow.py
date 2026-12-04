@@ -173,3 +173,28 @@ def test_blur_screening_and_quality_threshold_validation():
 def test_bad_quality_options(changes):
     with pytest.raises(ValueError):
         QualityOptions(**changes)
+
+
+def test_video_frames_use_existing_measurement_and_history(tmp_path):
+    from visiongauge.image_io.video import sample_video
+
+    path = tmp_path / "fixture.mp4"
+    frame = make_scene().image
+    height, width = frame.shape[:2]
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 4, (width, height))
+    assert writer.isOpened()
+    try:
+        for _ in range(8):
+            writer.write(frame)
+    finally:
+        writer.release()
+
+    frames = sample_video(path.read_bytes(), path.name, 1.0)
+    assert [name for name, _ in frames] == [
+        "fixture @ 0.000s (frame 0).png", "fixture @ 1.000s (frame 4).png",
+    ]
+    store = HistoryStore(tmp_path / "video.sqlite3")
+    for outcome in inspect_batch(frames, settings(), source="video"):
+        assert outcome.record["decision"] == PASS
+        store.save(outcome)
+    assert len(store.list_records()) == 2
