@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 
+import cv2
 import streamlit as st
 
 from visiongauge.calibration import calibration_from_json
@@ -13,6 +14,7 @@ from visiongauge.errors import VisionGaugeError
 from visiongauge.storage import HistoryStore, HistoryError
 from visiongauge.workflow import InspectionSettings, QualityOptions, inspect_batch
 from visiongauge.image_io import decode_image
+from visiongauge.image_io.video import MAX_VIDEO_FRAMES, VIDEO_TYPES, sample_video
 from .run_views import render_counts, render_run_detail, records_table
 from .tolerance_panel import render_tolerance_controls
 
@@ -92,8 +94,18 @@ def render_inspection_page() -> None:
         product = st.text_input("Mã sản phẩm", max_chars=120, key="flow_product", persist_state="session")
         notes = st.text_area("Điều kiện chụp / ghi chú", max_chars=2000, key="flow_notes", persist_state="session")
 
-    source = st.segmented_control("Nguồn ảnh", ["File", "Camera"], default="File", required=True, key="flow_source")
-    if source == "Camera":
+    source = st.segmented_control("Nguồn ảnh", ["File", "Camera", "Video"], default="File", required=True, key="flow_source")
+    video = None
+    video_signature = None
+    if source == "Video":
+        video = st.file_uploader("Video sản phẩm", type=list(VIDEO_TYPES), key="flow_video")
+        interval = st.number_input("Khoảng lấy mẫu (giây)", min_value=0.25, max_value=60.0,
+                                   value=1.0, step=0.25, key="flow_video_interval")
+        st.caption(f"Lấy mẫu từ đầu video, tối đa {MAX_VIDEO_FRAMES} khung. Tên mỗi khung chứa mốc thời gian.")
+        images = []
+        if video is not None:
+            video_signature = (video.name, sha256(video.getbuffer()).hexdigest(), interval)
+    elif source == "Camera":
         height = calibration.image_size[1] if calibration is not None else 720
         resolution = {480: "480p", 720: "720p", 1080: "1080p"}.get(height, "720p")
         st.caption(f"Yêu cầu camera {resolution}; ảnh thực vẫn phải khớp calibration. Chụp và đo từng ảnh, rồi chụp ảnh tiếp theo.")
@@ -154,13 +166,21 @@ def render_inspection_page() -> None:
                                   acquisition_notes=notes, segmentation=method, quality=quality, near_limit_mm=near)
     context = [asdict(board), str(controls.specification), calibration.fingerprint if calibration else None,
                calibration_error, product, confirmed, notes, method, asdict(quality), near, source,
-               [(name, sha256(data).hexdigest()) for name, data in images]]
+               video_signature, [(name, sha256(data).hexdigest()) for name, data in images]]
     signature = sha256(json.dumps(context, ensure_ascii=False).encode()).hexdigest()
     too_large = len(images) > 50 or sum(len(data) for _, data in images) > 100_000_000
     if too_large:
         st.error("Mỗi lô tối đa 50 ảnh và tổng 100 MB. Chia nhỏ lô để xử lý.")
     if st.button("Đo, kiểm tra và lưu lịch sử", key="run_full_flow", type="primary",
-                 disabled=not images or too_large or bool(st.session_state.flow_pending), width="stretch"):
+                 disabled=(not images and video is None) or too_large or bool(st.session_state.flow_pending),
+                 width="stretch"):
+        if video is not None:
+            try:
+                with st.spinner("Đang lấy khung hình từ video…"):
+                    images = sample_video(video.getvalue(), video.name, interval)
+            except (VisionGaugeError, OSError, cv2.error) as exc:
+                st.error(f"Không thể xử lý video. {exc}")
+                return
         outcomes = []
         progress = st.progress(0, text="Đang xử lý ảnh…")
         with st.spinner("Đang hiệu chỉnh, đo và kiểm tra từng ảnh…"):
